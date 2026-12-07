@@ -132,7 +132,7 @@ function loadApp() {
 
 					disableControls(page);
 
-					stopAudio();   // 추가: 페이지 넘길 때 오디오 정지
+					pauseAudio();  // 페이지 넘길 때 일시정지 (멈춘 위치 기억)
 
 				},
 
@@ -453,20 +453,37 @@ $('.next-icon').bind('click', function() {
 // Audio menu
 
 var audioPlayer = new Audio();
-var currentSrc = null;
+var currentSrc = null;   // 지금 로드된 곡 (일시정지 중이어도 유지)
 
 // 메뉴가 열려 있거나 재생 중이면 play 아이콘, 아니면 mute 아이콘
 function updateAudioIcon() {
-	var active = $('.audio-menu').hasClass('open') || currentSrc !== null;
+	var active = $('.audio-menu').hasClass('open') || (currentSrc !== null && !audioPlayer.paused);
 	$('.audio-button').toggleClass('on', active);
 }
 
+// 각 항목의 표시 갱신: 재생 중 ❚❚ / 일시정지·대기 ▶
+function updateAudioItems() {
+	$('.audio-menu-item').each(function() {
+		var isCurrent = $(this).data('src') === currentSrc;
+		var isPlaying = isCurrent && !audioPlayer.paused;
+
+		$(this).toggleClass('playing', isPlaying);
+		$(this).find('.audio-state').text(isPlaying ? '❚❚' : '▶');
+	});
+}
+
+// 완전 정지 (처음으로 되감기): 재생이 끝났을 때, 재생 실패했을 때
 function stopAudio() {
 	audioPlayer.pause();
 	audioPlayer.currentTime = 0;
 	currentSrc = null;
-	$('.audio-menu-item').removeClass('playing').find('.audio-state').text('▶');
+	updateAudioItems();
 	updateAudioIcon();
+}
+
+// 일시정지만 (위치와 선택된 곡은 유지): 페이지 넘길 때 사용
+function pauseAudio() {
+	audioPlayer.pause();
 }
 
 audioPlayer.addEventListener('ended', stopAudio);
@@ -478,27 +495,43 @@ $('.audio-button').bind('click', function(e) {
 	updateAudioIcon();
 });
 
-// 메뉴 항목 클릭 → 재생/정지
+// 메뉴 항목 클릭 → 재생 / 일시정지 / 이어듣기
 $('.audio-menu-item').bind('click', function(e) {
 	e.stopPropagation();
 
 	var src = $(this).data('src');
 
-	if (currentSrc === src && !audioPlayer.paused) {
-		stopAudio();
-		return;
+	if (currentSrc === src) {
+		// 같은 곡: 재생 중이면 일시정지, 일시정지 중이면 이어서 재생
+		if (audioPlayer.paused) {
+			var p = audioPlayer.play();
+			if (p && p.catch) p.catch(function(err) {
+				console.error('오디오 재생 실패:', src, err);
+				stopAudio();
+			});
+		} else {
+			audioPlayer.pause();
+		}
+	} else {
+		// 다른 곡: 처음부터 재생
+		audioPlayer.pause();
+		audioPlayer.src = src;
+		currentSrc = src;
+
+		var p2 = audioPlayer.play();
+		if (p2 && p2.catch) p2.catch(function(err) {
+			console.error('오디오 재생 실패:', src, err);
+			stopAudio();
+		});
 	}
 
-	stopAudio();
-
-	audioPlayer.src = src;
-	var p = audioPlayer.play();
-	if (p && p.catch) p.catch(function() { stopAudio(); });
-
-	currentSrc = src;
-	$(this).addClass('playing').find('.audio-state').text('■');
+	updateAudioItems();
 	updateAudioIcon();
 });
+
+// 재생/일시정지 상태가 바뀔 때마다 표시 갱신
+audioPlayer.addEventListener('pause', function() { updateAudioItems(); updateAudioIcon(); });
+audioPlayer.addEventListener('play',  function() { updateAudioItems(); updateAudioIcon(); });
 
 // 메뉴 바깥을 누르면 메뉴 닫기 (재생은 유지)
 $(document).bind('click', function() {

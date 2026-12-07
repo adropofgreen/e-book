@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <title>월간영등포 2월호</title>
-<meta name="viewport" content="width = 1050, user-scalable = no" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
 <link rel="icon" type="image/png" href="../../pics/favicon.png" />
 <script type="text/javascript" src="js/jquery.min.1.7.js"></script>
 <script type="text/javascript" src="js/jquery-ui-1.8.20.custom.min.js"></script>
@@ -13,7 +13,21 @@
 
 <div id="canvas">
 
-<div class="zoom-icon zoom-icon-in"></div>
+<div class="toolbar">
+	<div class="nav-button home-button" title="첫 페이지"></div>
+	<div class="nav-button prev-icon" title="이전 페이지"></div>
+	<div class="nav-button next-icon" title="다음 페이지"></div>
+	<div class="zoom-icon zoom-icon-in" title="확대"></div>
+	<div class="audio-button" title="음성"></div>
+	<div class="audio-menu">
+		<div class="audio-menu-item" data-src="audio/월간영등포-목차.mp3">
+			<span class="audio-state">▶</span> 목차
+		</div>
+		<div class="audio-menu-item" data-src="audio/월간영등포-행복한 우리동네 이야기.mp3">
+			<span class="audio-state">▶</span> 행복한 우리동네 이야기
+		</div>
+	</div>
+</div>
 
 <div class="magazine-viewport">
 	<div class="container">
@@ -27,6 +41,30 @@
 </div>
 
 <script type="text/javascript">
+
+var BOOK_W = 1282;           // 펼침면(2페이지) 기준 너비
+var BOOK_H = 900;
+var MOBILE_BREAKPOINT = 768; // 이 너비 미만이면 한 페이지씩
+
+function isSingleMode() {
+	return $(window).width() < MOBILE_BREAKPOINT;
+}
+
+// 화면 크기에 따라 1페이지 / 펼침면 전환
+function applyDisplayMode() {
+	var flipbook = $('.magazine');
+	var single = isSingleMode();
+	var mode = single ? 'single' : 'double';
+
+	if (flipbook.turn('display') === mode) return;
+	if (flipbook.turn('zoom') != 1) return;   // 확대 중에는 전환 보류
+
+	flipbook.turn('display', mode);
+	flipbook.turn('options', {
+		width: single ? BOOK_W / 2 : BOOK_W,  // single에서는 한 페이지 너비
+		height: BOOK_H
+	});
+}
 
 function loadApp() {
 
@@ -47,11 +85,15 @@ function loadApp() {
 			
 			// Magazine width
 
-			width: 1282,
+			width: isSingleMode() ? BOOK_W / 2 : BOOK_W,
 
 			// Magazine height
 
 			height: 900,
+
+			// 추가: 모바일이면 1페이지, 아니면 펼침면
+
+			display: isSingleMode() ? 'single' : 'double',
 
 			// Duration in millisecond
 
@@ -89,6 +131,8 @@ function loadApp() {
 					// Show and hide navigation buttons
 
 					disableControls(page);
+
+					stopAudio();   // 추가: 페이지 넘길 때 오디오 정지
 
 				},
 
@@ -245,9 +289,11 @@ function loadApp() {
 	});
 
 
-	$(window).resize(function() {
+		$(window).resize(function() {
+		applyDisplayMode();
 		resizeViewport();
 	}).bind('orientationchange', function() {
+		applyDisplayMode();
 		resizeViewport();
 	});
 
@@ -388,6 +434,78 @@ yepnope({
 	both: ['js/zoom.min.js', 'css/jquery.ui.css', 'js/magazine.js', 'css/magazine.css'],
 	complete: loadApp
 });
+
+// Page navigation buttons
+
+$('.home-button').bind('click', function() {
+	$('.magazine').turn('page', 1);
+});
+
+$('.prev-icon').bind('click', function() {
+	$('.magazine').turn('previous');
+});
+
+$('.next-icon').bind('click', function() {
+	$('.magazine').turn('next');
+});
+
+
+// Audio menu
+
+var audioPlayer = new Audio();
+var currentSrc = null;
+
+// 메뉴가 열려 있거나 재생 중이면 play 아이콘, 아니면 mute 아이콘
+function updateAudioIcon() {
+	var active = $('.audio-menu').hasClass('open') || currentSrc !== null;
+	$('.audio-button').toggleClass('on', active);
+}
+
+function stopAudio() {
+	audioPlayer.pause();
+	audioPlayer.currentTime = 0;
+	currentSrc = null;
+	$('.audio-menu-item').removeClass('playing').find('.audio-state').text('▶');
+	updateAudioIcon();
+}
+
+audioPlayer.addEventListener('ended', stopAudio);
+
+// 버튼 클릭 → 메뉴 열기/닫기 + 아이콘 변경
+$('.audio-button').bind('click', function(e) {
+	e.stopPropagation();
+	$('.audio-menu').toggleClass('open');
+	updateAudioIcon();
+});
+
+// 메뉴 항목 클릭 → 재생/정지
+$('.audio-menu-item').bind('click', function(e) {
+	e.stopPropagation();
+
+	var src = $(this).data('src');
+
+	if (currentSrc === src && !audioPlayer.paused) {
+		stopAudio();
+		return;
+	}
+
+	stopAudio();
+
+	audioPlayer.src = src;
+	var p = audioPlayer.play();
+	if (p && p.catch) p.catch(function() { stopAudio(); });
+
+	currentSrc = src;
+	$(this).addClass('playing').find('.audio-state').text('■');
+	updateAudioIcon();
+});
+
+// 메뉴 바깥을 누르면 메뉴 닫기 (재생은 유지)
+$(document).bind('click', function() {
+	$('.audio-menu').removeClass('open');
+	updateAudioIcon();
+});
+
 
 </script>
 

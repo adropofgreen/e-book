@@ -177,7 +177,7 @@ body{
 .magazine-viewport .previous-button-hover,
 .magazine-viewport .previous-button-down{
 	background-image:url(../pics/arrows.png);
-	background-position:-4px 284px;
+	background-position:-4px 450px;
 	background-repeat:no-repeat;
 }
 
@@ -189,7 +189,7 @@ body{
 .magazine-viewport .next-button-hover,
 .magazine-viewport .next-button-down{
 	background-image:url(../pics/arrows.png);
-	background-position:-38px 284px;
+	background-position:-38px 450px;
 	background-repeat:no-repeat;
 }
 
@@ -346,34 +346,58 @@ body{
 	border-radius:10px;
 }
 
-.zoom-icon{
+.nav-button{
 	position:absolute;
 	z-index:1000;
+	right:20px;
 	width:22px;
 	height:22px;
-	top:10px;
-	right:10px;
-	background-image:url(../pics/zoom-icons.png);
-	background-size:88px 22px;
+	background-repeat:no-repeat;
+	background-position:center;
+	background-size:contain;
+	cursor:pointer;
+	user-select:none;
+	-webkit-user-select:none;
 }
 
+.nav-button:hover{
+	opacity:0.7;   /* 마우스를 올리면 살짝 흐려지게 */
+}
+
+/* 버튼별 이미지 */
+.home-button{
+	top:20px;
+	background-image:url(../pics/home.png);
+}
+
+.prev-icon{
+	top:62px;
+	background-image:url(../pics/prev-icon.png);
+}
+
+.next-icon{
+	top:104px;
+	background-image:url(../pics/next-icon.png);
+}
+
+
+.zoom-icon{
+	width:22px;
+	height:22px;
+	background-repeat:no-repeat;
+	background-position:center;
+	background-size:contain;
+	cursor:pointer;
+}
+
+/* 확대 전: 누르면 확대됨 */
 .zoom-icon-in{
-	background-position:0 0;
-	cursor: pointer;
+	background-image:url(../pics/zoom-in.png);
 }
 
-.zoom-icon-in.zoom-icon-in-hover{
-	background-position:-22px 0;
-	cursor: pointer;
-}
-
+/* 확대 중: 누르면 축소됨 */
 .zoom-icon-out{
-	background-position:-44px 0;
-}
-
-.zoom-icon-out.zoom-icon-out-hover{
-	background-position:-66px 0;
-	cursor: pointer;
+	background-image:url(../pics/zoom-out.png);
 }
 
 .bottom{
@@ -381,4 +405,148 @@ body{
 	left:0;
 	bottom:0;
 	width:100%;
+}
+
+.audio-button{
+	position:absolute;
+	z-index:1000;
+	width:24px;
+	height:22px;
+	top: 188px;      /* 20px(줌 아이콘 위치) + 22px(아이콘 높이) + 20px(간격) */
+	right:20px;
+	background:url(../pics/audio-mute.png) no-repeat center / contain;
+	cursor:pointer;
+}
+
+.audio-menu{
+	position:absolute;
+	z-index:1000;
+	top:228px;    /* 버튼 188px + 높이 22px + 간격 8px */
+	right:20px;
+	min-width:140px;      /* width:140px 대신 */
+	white-space:nowrap;   /* 줄바꿈 방지 */
+	background:#fff;
+	border-radius:8px;
+	box-shadow:0 2px 12px rgba(0,0,0,0.2);
+	overflow:hidden;
+	display:none;
+}
+
+.audio-menu.open{
+	display:block;
+}
+
+.audio-menu-item{
+	padding:0 14px;
+	height:40px;
+	font:14px/40px arial;
+	color:#333;
+	cursor:pointer;
+}
+
+.audio-menu-item + .audio-menu-item{
+	border-top:1px solid #eee;
+}
+
+.audio-menu-item:hover{
+	background:#f2f2f2;
+}
+
+/* 재생 중인 항목 */
+.audio-menu-item.playing{
+	color:#0066FF;
+	font-weight:bold;
+}
+
+/* 재생 중일 때 버튼 아이콘 (원하는 이미지로 교체) */
+.audio-button.on{
+	background-image:url(../pics/audio-play.png);
+}
+
+/* 알약 바 */
+.toolbar{
+	position:absolute;
+	top:20px;
+	right:20px;
+	z-index:1000;
+	display:flex;
+	flex-direction:column;
+	align-items:center;
+	gap:2px;
+	padding:6px;
+	background:rgba(255,255,255,0.92);
+	border-radius:30px;
+	box-shadow:0 2px 12px rgba(0,0,0,0.18);
+}
+
+/* 바 안의 버튼: 40px 터치 영역, 아이콘은 22px */
+.toolbar .nav-button,
+.toolbar .zoom-icon,
+.toolbar .audio-button{
+	position:relative;
+	top:auto;
+	right:auto;
+	box-sizing:content-box;
+	flex:none;
+	width:22px;
+	height:22px;
+	padding:9px;
+	background-origin:content-box;
+	border-radius:50%;
+	opacity:1;
+	transition:background-color .15s;
+}
+
+.toolbar .nav-button:hover,
+.toolbar .zoom-icon:hover,
+.toolbar .audio-button:hover{
+	opacity:1;
+	background-color:rgba(0,0,0,0.07);
+}
+
+.toolbar .nav-button:active,
+.toolbar .zoom-icon:active,
+.toolbar .audio-button:active{
+	background-color:rgba(0,0,0,0.14);
+}
+
+/* 이동 버튼과 도구 버튼 사이 구분선 */
+.toolbar .zoom-icon{
+	margin-top:6px;
+}
+
+.toolbar .zoom-icon::before{
+	content:"";
+	position:absolute;
+	top:-4px;
+	left:9px;
+	right:9px;
+	height:1px;
+	background:rgba(0,0,0,0.12);
+}
+
+/* 메뉴가 열렸거나 재생 중일 때 */
+.toolbar .audio-button.on{
+	background-color:rgba(0,102,255,0.12);
+}
+
+/* 음성 메뉴: 바 바로 아래, 오른쪽 끝 맞춤 */
+.toolbar .audio-menu{
+	top:calc(100% + 8px);
+	right:0;
+	border-radius:12px;
+	box-shadow:0 4px 16px rgba(0,0,0,0.2);
+}
+
+/* 모바일 */
+@media (max-width:767px){
+	.magazine-viewport .next-button,
+	.magazine-viewport .previous-button{
+		display:none;
+	}
+
+	.toolbar{
+		top:10px;
+		right:10px;
+	}
 }

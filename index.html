@@ -144,9 +144,9 @@ function loadApp() {
 
 					$('#slider').slider('value', getViewNumber($(this), page));
 
-					if (page==1) { 
+					if (page==1 && !isSingleMode()) { 
 						$(this).turn('peel', 'br');
-					}
+						}
 
 				},
 

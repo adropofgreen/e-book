@@ -542,8 +542,9 @@ body{
 @media (max-width:767px){
 	.magazine-viewport .next-button,
 	.magazine-viewport .previous-button{
-		display:none;
+		display:none !important;
 	}
+	/* .toolbar 부분은 그대로 */
 
 	.toolbar{
 		top:10px;

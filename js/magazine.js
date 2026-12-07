@@ -92,9 +92,9 @@ function loadRegions(page, element) {
 function addRegion(region, pageElement) {
 	
 	var reg = $('<div />', {'class': 'region  ' + region['class']}),
-		options = $('.magazine').turn('options'),
-		pageWidth = options.width/2,
-		pageHeight = options.height;
+	options = $('.magazine').turn('options'),
+	pageWidth = $('.magazine').turn('display')=='single' ? options.width : options.width/2,
+	pageHeight = options.height;
 
 	reg.css({
 		top: Math.round(region.y/pageHeight*100)+'%',
@@ -249,7 +249,7 @@ function resizeViewport() {
 
 			$('.magazine').turn('size', bound.width, bound.height);
 
-			if ($('.magazine').turn('page')==1)
+			if ($('.magazine').turn('page')==1 && !isSingleMode())
 				$('.magazine').turn('peel', 'br');
 
 			$('.next-button').css({height: bound.height, backgroundPosition: '-38px '+(bound.height/2-32/2)+'px'});
@@ -340,8 +340,7 @@ function setPreview(view) {
 
 function largeMagazineWidth() {
 	
-	return 2214;
-
+	return isSingleMode() ? 1107 : 2214;
 }
 
 // decode URL Parameters
